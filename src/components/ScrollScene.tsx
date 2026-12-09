@@ -201,7 +201,6 @@ export function ScrollScene() {
       cssH: number,
       dpr: number,
       vw: number,
-      vh: number,
       ox: number,
       oy: number,
       scale: number,
@@ -334,7 +333,7 @@ export function ScrollScene() {
       drawStains(ctx, cssW, cssH, waitElapsed, stainAlpha);
 
       if (sceneAlpha > 0.01 && (sprites.length > 0 || boatSprite)) {
-        drawSceneLayer(ts, cssW, cssH, dpr, vw, vh, ox, oy, scale);
+        drawSceneLayer(ts, cssW, cssH, dpr, vw, ox, oy, scale);
         ctx.save();
         ctx.globalCompositeOperation = "multiply";
         ctx.globalAlpha = sceneAlpha;
