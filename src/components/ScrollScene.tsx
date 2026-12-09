@@ -162,7 +162,7 @@ export function ScrollScene() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = "source-over";
       if (!paperPattern) paperPattern = makePaperPattern(ctx);
-      ctx.fillStyle = paperPattern ?? "#f3eee4";
+      ctx.fillStyle = paperPattern ?? "#e4e0d6";
       ctx.fillRect(0, 0, cssW, cssH);
       ctx.globalCompositeOperation = "multiply";
       ctx.drawImage(layer, 0, 0, cssW, cssH);
