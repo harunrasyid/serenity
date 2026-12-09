@@ -1806,7 +1806,7 @@ Math.seed(SEED);
       var args = args != undefined ? args : {};
       var hei = args.hei != undefined ? args.hei : 100 + Math.random() * 400;
       var wid = args.wid != undefined ? args.wid : 400 + Math.random() * 200;
-      var tex = args.tex != undefined ? args.tex : 200;
+      var tex = args.tex != undefined ? args.tex : 300;
       var veg = args.veg != undefined ? args.veg : true;
       var ret = args.ret != undefined ? args.ret : 0;
       var col = args.col != undefined ? args.col : undefined;
@@ -1873,11 +1873,20 @@ Math.seed(SEED);
         },
       );
 
-      //WHITE BG
+      // Dark peak fading to pale foot (objectBoundingBox: top = peak)
+      var gid = "mg" + Math.floor(xoff * 10) + "_" + Math.floor(yoff * 10);
+      canv +=
+        "<defs><linearGradient id='" +
+        gid +
+        "' x1='0' y1='0' x2='0' y2='1'>" +
+        "<stop offset='0%' stop-color='rgb(125,125,130)'/>" +
+        "<stop offset='55%' stop-color='rgb(200,200,205)'/>" +
+        "<stop offset='100%' stop-color='rgb(250,250,252)'/>" +
+        "</linearGradient></defs>";
       canv += poly(ptlist[0].concat([[0, reso[0] * 4]]), {
         xof: xoff,
         yof: yoff,
-        fil: "white",
+        fil: "url(#" + gid + ")",
         str: "none",
       });
       //OUTLINE
@@ -2107,11 +2116,19 @@ Math.seed(SEED);
         }
       }
 
-      //WHITE BG
+      var fgid =
+        "fg" + Math.floor(xoff * 10) + "_" + Math.floor(yoff * 10);
+      canv +=
+        "<defs><linearGradient id='" +
+        fgid +
+        "' x1='0' y1='0' x2='0' y2='1'>" +
+        "<stop offset='0%' stop-color='rgb(160,160,165)'/>" +
+        "<stop offset='100%' stop-color='rgb(248,248,250)'/>" +
+        "</linearGradient></defs>";
       canv += poly(ptlist[0].concat([[0, reso[0] * 4]]), {
         xof: xoff,
         yof: yoff,
-        fil: "white",
+        fil: "url(#" + fgid + ")",
         str: "none",
       });
       //OUTLINE
@@ -2390,8 +2407,8 @@ Math.seed(SEED);
       }
       for (var i = 0; i < ptlist.length; i++) {
         var getCol = function(x, y) {
-          var c = (Noise.noise(x * 0.02, y * 0.02, yoff) * 50 + 175) | 0;
-          return "rgb(" + c + "," + c + "," + c + ")";
+          var c = (Noise.noise(x * 0.02, y * 0.02, yoff) * 45 + 140) | 0;
+          return "rgb(" + c + "," + c + "," + (c + 2) + ")";
         };
         canv += poly(ptlist[i], {
           fil: getCol(...ptlist[i][ptlist[i].length - 1]),
@@ -3684,7 +3701,7 @@ Math.seed(SEED);
   function mountplanner(xmin, xmax) {
     function locmax(x, y, f, r) {
       var z0 = f(x, y);
-      if (z0 <= 0.3) {
+      if (z0 <= 0.22) {
         return false;
       }
       for (var i = x - r; i < x + r; i++) {
@@ -3698,7 +3715,7 @@ Math.seed(SEED);
     }
 
     function chadd(r, mind) {
-      mind = mind == undefined ? 10 : mind;
+      mind = mind == undefined ? 6 : mind;
       for (var k = 0; k < reg.length; k++) {
         if (Math.abs(reg[k].x - r.x) < mind) {
           return false;
@@ -3712,13 +3729,13 @@ Math.seed(SEED);
     var reg = [];
     var samp = 0.03;
     var ns = function(x, y) {
-      return Math.max(Noise.noise(x * samp) - 0.55, 0) * 2;
+      return Math.max(Noise.noise(x * samp) - 0.45, 0) * 2;
     };
     var nns = function(x) {
       return 1 - Noise.noise(x * samp);
     };
     var nnns = function(x, y) {
-      return Math.max(Noise.noise(x * samp * 2, 2) - 0.55, 0) * 2;
+      return Math.max(Noise.noise(x * samp * 2, 2) - 0.45, 0) * 2;
     };
     var yr = function(x) {
       return Noise.noise(x * 0.01, Math.PI);
@@ -3732,7 +3749,7 @@ Math.seed(SEED);
     }
 
     for (var i = xmin; i < xmax; i += xstep) {
-      for (var j = 0; j < yr(i) * 480; j += 30) {
+      for (var j = 0; j < yr(i) * 480; j += 20) {
         if (locmax(i, j, ns, 2)) {
           var xof = i + 2 * (Math.random() - 0.5) * 500;
           var yof = j + 300;
@@ -3749,7 +3766,7 @@ Math.seed(SEED);
           }
         }
       }
-      if (Math.abs(i) % 1000 < Math.max(1, xstep - 1)) {
+      if (Math.abs(i) % 500 < Math.max(1, xstep - 1)) {
         var r = {
           tag: "distmount",
           x: i,
@@ -3757,6 +3774,15 @@ Math.seed(SEED);
           h: ns(i, j),
         };
         chadd(r);
+        // Second, higher distant ridge for layered back
+        if (Math.random() < 0.65) {
+          chadd({
+            tag: "distmount",
+            x: i + (Math.random() - 0.5) * 120,
+            y: 220 - Math.random() * 40,
+            h: ns(i, j),
+          });
+        }
       }
     }
     console.log([xmin, xmax]);
@@ -3764,7 +3790,7 @@ Math.seed(SEED);
       if (MEM.planmtx[Math.floor(i / xstep)] == 0) {
         //var r = {tag:"redcirc",x:i,y:700}
         //console.log(i)
-        if (Math.random() < 0.01) {
+        if (Math.random() < 0.03) {
           for (var j = 0; j < 4 * Math.random(); j++) {
             var r = {
               tag: "flatmount",
@@ -3965,61 +3991,128 @@ function riverYAt(x) {
 
 function mistCloud(x, y, args) {
   args = args || {};
-  var clu = args.clu != undefined ? args.clu : 6;
+  var clu = args.clu != undefined ? args.clu : 7;
   var len = args.len != undefined ? args.len : 180;
-  var hei = args.hei != undefined ? args.hei : 18;
-  var aMin = args.aMin != undefined ? args.aMin : 0.12;
-  var aMax = args.aMax != undefined ? args.aMax : 0.28;
+  var hei = args.hei != undefined ? args.hei : 22;
+  var aMin = args.aMin != undefined ? args.aMin : 0.08;
+  var aMax = args.aMax != undefined ? args.aMax : 0.18;
+  var noi = args.noi != undefined ? args.noi : 0.85;
+  var bloom = args.bloom != undefined ? args.bloom : 2.2;
+  var rgb = args.rgb != undefined ? args.rgb : [80, 80, 85];
   var canv = "";
+  var rgba = function (a) {
+    return (
+      "rgba(" +
+      rgb[0] +
+      "," +
+      rgb[1] +
+      "," +
+      rgb[2] +
+      "," +
+      a.toFixed(3) +
+      ")"
+    );
+  };
+  // Soft translucent blots stacked so darkness comes from wash layers, not solid bars.
   for (var i = 0; i < clu; i++) {
-    var ox = (Noise.noise(x * 0.01, i * 1.7 + y * 0.01) - 0.5) * len * 0.9;
-    var oy = (Noise.noise(x * 0.01, i * 2.3 + 5) - 0.5) * hei * 1.4;
-    var l = len * (0.35 + Noise.noise(i * 0.4, x * 0.02) * 0.65);
-    var w = hei * (0.45 + Noise.noise(i * 0.5, x * 0.03 + 2) * 0.7);
+    var ox = (Noise.noise(x * 0.01, i * 1.7 + y * 0.01) - 0.5) * len * 0.85;
+    var oy = (Noise.noise(x * 0.01, i * 2.3 + 5) - 0.5) * hei * bloom;
+    var l = len * (0.28 + Noise.noise(i * 0.4, x * 0.02) * 0.55);
+    var w = hei * (0.7 + Noise.noise(i * 0.5, x * 0.03 + 2) * 1.1);
     var a = aMin + Noise.noise(i * 0.6, x * 0.015 + 8) * (aMax - aMin);
     canv += blob(x + ox, y + oy, {
       len: l,
       wid: w,
-      ang: 0,
-      noi: 0.55,
-      col: "rgba(80,80,85," + a.toFixed(3) + ")",
+      ang: (Noise.noise(i * 0.3, x * 0.01) - 0.5) * 0.55,
+      noi: noi,
+      col: rgba(a),
     });
+    // Feathered fringe — always, so edges bloom like wet paper
+    canv += blob(x + ox * 0.65, y + oy * 0.5, {
+      len: l * (0.7 + Noise.noise(i * 0.2, 4) * 0.4),
+      wid: w * (0.85 + Noise.noise(i * 0.25, 6) * 0.4),
+      ang: (Noise.noise(i, x * 0.02) - 0.5) * 0.7,
+      noi: Math.min(0.95, noi + 0.08),
+      col: rgba(a * 0.45),
+    });
+    if (Noise.noise(i * 0.9, x * 0.02 + 3) > 0.35) {
+      canv += blob(
+        x + ox + (Noise.noise(i, 9) - 0.5) * l * 0.4,
+        y + oy + (Noise.noise(i, 11) - 0.5) * w * 0.5,
+        {
+          len: l * 0.4,
+          wid: w * 0.55,
+          ang: (Noise.noise(i * 1.1, 13) - 0.5) * 0.9,
+          noi: 0.9,
+          col: rgba(a * 0.35),
+        },
+      );
+    }
   }
   return canv;
 }
 
-function atmosphereBand(x0, width, kind) {
+function atmosphereBand(x0, width) {
   var canv = "";
   var step = 40;
   var x1 = x0 + width;
+  var white = [255, 255, 255];
   for (var x = x0; x < x1; x += step) {
-    if (kind === "sky") {
-      var skyField = Noise.noise(x * 0.0035, 101.2);
-      if (skyField > 0.34) {
-        var sy = 40 + Noise.noise(x * 0.004, 110.4) * 120;
-        canv += mistCloud(x, sy, {
-          clu: 6 + Math.floor(skyField * 5),
-          len: 160 + skyField * 150,
-          hei: 14 + skyField * 16,
-          aMin: 0.16,
-          aMax: 0.3,
-        });
-      }
-    } else {
-      var mistField = Noise.noise(x * 0.0045, 201.7);
-      if (mistField > 0.42) {
-        var my = 230 + Noise.noise(x * 0.005, 220.8) * 140;
-        canv += mistCloud(x, my, {
-          clu: 4 + Math.floor(mistField * 3),
-          len: 130 + mistField * 90,
-          hei: 9 + mistField * 9,
-          aMin: 0.09,
-          aMax: 0.2,
-        });
-      }
+    var mistField = Noise.noise(x * 0.0045, 201.7);
+    if (mistField > 0.4) {
+      var my = 230 + Noise.noise(x * 0.005, 220.8) * 140;
+      canv += mistCloud(x, my, {
+        clu: 7 + Math.floor(mistField * 4),
+        len: 110 + mistField * 90,
+        hei: 18 + mistField * 16,
+        aMin: 0.28,
+        aMax: 0.55,
+        noi: 0.9,
+        bloom: 2.2,
+        rgb: white,
+      });
     }
   }
   return canv;
+}
+
+function mountainBaseFog(x, y) {
+  return mistCloud(x, y - 8, {
+    clu: 6,
+    len: 220 + Noise.noise(x * 0.01, 7) * 120,
+    hei: 28 + Noise.noise(x * 0.01, 9) * 18,
+    aMin: 0.35,
+    aMax: 0.6,
+    noi: 0.88,
+    bloom: 2.0,
+    rgb: [255, 255, 255],
+  });
+}
+
+function inkRemap(canv) {
+  if (!canv) return canv;
+  return String(canv)
+    .replace(/rgba\(\s*100\s*,\s*100\s*,\s*100\s*,\s*([0-9.]+)\s*\)/g, function (
+      _,
+      a,
+    ) {
+      var alpha = Math.min(1, parseFloat(a) * 1.28);
+      return "rgba(38,38,42," + alpha.toFixed(3) + ")";
+    })
+    .replace(/rgba\(\s*120\s*,\s*120\s*,\s*120\s*,\s*([0-9.]+)\s*\)/g, function (
+      _,
+      a,
+    ) {
+      var alpha = Math.min(1, parseFloat(a) * 1.22);
+      return "rgba(45,45,48," + alpha.toFixed(3) + ")";
+    })
+    .replace(/rgba\(\s*180\s*,\s*180\s*,\s*180\s*,\s*([0-9.]+)\s*\)/g, function (
+      _,
+      a,
+    ) {
+      var alpha = Math.min(1, parseFloat(a) * 1.15);
+      return "rgba(70,70,74," + alpha.toFixed(3) + ")";
+    });
 }
 
 function waveGapAt(x, k) {
@@ -4208,6 +4301,7 @@ function ensureRange(xmin, xmax, options) {
       if (nch.canv.includes("NaN")) {
         nch.canv = nch.canv.replace(/NaN/g, -1000);
       }
+      nch.canv = inkRemap(nch.canv);
       // Lift terrain that would sit too deep in the river band
       if (nch.tag !== "river") {
         var bank = riverYAt(nch.x) - 18;
@@ -4245,17 +4339,7 @@ function ensureRange(xmin, xmax, options) {
       }
     };
 
-    // Overcast sky banks first (low y) so mountain white fills punch through.
     var midX = planXmin + cwid / 2;
-    var skyCanv = atmosphereBand(planXmin, cwid, "sky");
-    if (skyCanv) {
-      add({
-        tag: "cloud",
-        x: midX,
-        y: 70,
-        canv: skyCanv,
-      });
-    }
 
     for (var i = 0; i < plan.length; i++) {
       if (plan[i].tag == "mount") {
@@ -4265,7 +4349,9 @@ function ensureRange(xmin, xmax, options) {
           tag: plan[i].tag,
           x: plan[i].x,
           y: my,
-          canv: Mount.mountain(plan[i].x, my, i * 2 * Math.random()),
+          canv:
+            Mount.mountain(plan[i].x, my, i * 2 * Math.random()) +
+            mountainBaseFog(plan[i].x, my),
         });
       } else if (plan[i].tag == "flatmount") {
         var fy = Math.min(plan[i].y, riverYAt(plan[i].x) - 22);
@@ -4273,16 +4359,12 @@ function ensureRange(xmin, xmax, options) {
           tag: plan[i].tag,
           x: plan[i].x,
           y: fy,
-          canv: Mount.flatMount(
-            plan[i].x,
-            fy,
-            2 * Math.random() * Math.PI,
-            {
+          canv:
+            Mount.flatMount(plan[i].x, fy, 2 * Math.random() * Math.PI, {
               wid: 600 + Math.random() * 400,
               hei: 100,
               cho: 0.5 + Math.random() * 0.2,
-            },
-          ),
+            }) + mountainBaseFog(plan[i].x, fy),
         });
       } else if (plan[i].tag == "distmount") {
         add({
@@ -4298,7 +4380,7 @@ function ensureRange(xmin, xmax, options) {
     }
 
     // Valley mist wraps mid slopes among/before nearer peaks.
-    var mistCanv = atmosphereBand(planXmin, cwid, "valley");
+    var mistCanv = atmosphereBand(planXmin, cwid);
     if (mistCanv) {
       add({
         tag: "mist",
@@ -4356,7 +4438,7 @@ function dropChunksBehind(xmin) {
 
 function makeBoatSvg() {
   return withSeededRandom(42, function () {
-    return Arch.boat01(0, 0, 0.5, { sca: 0.9, fli: false });
+    return inkRemap(Arch.boat01(0, 0, 0.5, { sca: 0.9, fli: false }));
   });
 }
 
@@ -4372,11 +4454,11 @@ function createPaperTexture() {
     var ctx = canvas.getContext("2d");
     for (var i = 0; i < reso / 2 + 1; i++) {
       for (var j = 0; j < reso / 2 + 1; j++) {
-        var c = 228 + Noise.noise(i * 0.1, j * 0.1) * 10;
-        c -= Math.random() * 16;
+        var c = 210 + Noise.noise(i * 0.1, j * 0.1) * 10;
+        c -= Math.random() * 14;
         var r = c.toFixed(0);
-        var g = (c * 0.97).toFixed(0);
-        var b = (c * 0.92).toFixed(0);
+        var g = c.toFixed(0);
+        var b = (c * 0.99).toFixed(0);
         ctx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
         ctx.fillRect(i, j, 1, 1);
         ctx.fillRect(reso - i, j, 1, 1);

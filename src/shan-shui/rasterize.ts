@@ -156,8 +156,8 @@ export function makePaperPattern(ctx: CanvasRenderingContext2D): CanvasPattern |
   if (!t) return null;
   for (let i = 0; i < reso; i++) {
     for (let j = 0; j < reso; j++) {
-      const c = 228 + Math.random() * 8 - Math.random() * 14;
-      t.fillStyle = `rgb(${c.toFixed(0)}, ${(c * 0.97).toFixed(0)}, ${(c * 0.92).toFixed(0)})`;
+      const c = 210 + Math.random() * 8 - Math.random() * 12;
+      t.fillStyle = `rgb(${c.toFixed(0)}, ${c.toFixed(0)}, ${(c * 0.99).toFixed(0)})`;
       t.fillRect(i, j, 1, 1);
     }
   }
